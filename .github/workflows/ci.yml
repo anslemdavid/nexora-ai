@@ -32,5 +32,6 @@ jobs:
           python -m pytest -q tests
       - name: Check browser prototype
         run: |
+          node --check app.js
           node --check tests/prototype.js
           node tests/prototype.js

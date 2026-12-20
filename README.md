@@ -122,15 +122,14 @@ The prototype stores its demo state in browser `localStorage`, which is not encr
 nexora-ai/
 ├── README.md
 ├── index.html
+├── styles.css
+├── app.js
+├── app.py
+├── backend/
+│   ├── app/
+│   └── tests/
 ├── docs/
-│   ├── architecture.md
-│   ├── customer-discovery.md
-│   ├── data-model.md
-│   ├── product-requirements.md
-│   ├── security-threat-model.md
-│   └── validation-and-launch.md
 └── tests/
-    └── prototype.js
 ```
 
 ## Near-term success criteria
