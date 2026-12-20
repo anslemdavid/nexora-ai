@@ -1,5 +1,6 @@
 import os
 import tempfile
+from dataclasses import replace
 
 # Configure before importing the application settings.
 _tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
@@ -8,6 +9,8 @@ os.environ["NEXORA_API_KEY"] = "test-secret-key"
 os.environ["NEXORA_DATABASE_PATH"] = _tmp.name
 
 from fastapi.testclient import TestClient
+from app import main
+from app import database
 from app.main import app
 
 client_context = TestClient(app)
@@ -19,6 +22,35 @@ def test_health_is_public():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+
+
+def test_readiness_reports_operational_checks():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "checks": {"authentication": "configured", "database": "ready"},
+    }
+
+
+def test_readiness_fails_when_authentication_is_unconfigured(monkeypatch):
+    monkeypatch.setattr(main, "settings", replace(main.settings, api_key=""))
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert response.json()["checks"]["authentication"] == "not_configured"
+
+
+def test_readiness_fails_when_database_is_unavailable(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        database,
+        "settings",
+        replace(database.settings, database_path=str(tmp_path)),
+    )
+    response = client.get("/ready")
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert response.json()["checks"]["database"] == "unavailable"
 
 
 def test_asset_crud_and_tenant_isolation():

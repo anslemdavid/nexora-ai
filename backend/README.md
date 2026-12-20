@@ -37,6 +37,7 @@ Every asset and incident query is scoped by tenant ID. **This is a development s
 ## Endpoints
 
 - `GET /health`
+- `GET /ready` — returns 200 when API authentication is configured and the database responds; otherwise 503. This is an operational probe, not a production security assessment.
 - `GET /api/v1/assets`
 - `POST /api/v1/assets`
 - `PUT /api/v1/assets/{asset_id}`

@@ -28,6 +28,13 @@ def test_health_and_login():
     assert login().status_code == 302
 
 
+def test_demo_server_uses_safe_local_defaults():
+    assert nexora_app.app.debug is False
+    assert nexora_app.app.secret_key != "development-only-change-this-secret"
+    assert nexora_app.app.config["SESSION_COOKIE_HTTPONLY"] is True
+    assert nexora_app.app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+
 def test_bootstrap_is_authenticated_and_tenant_scoped():
     anonymous = nexora_app.app.test_client()
     assert anonymous.get("/api/bootstrap").status_code == 401

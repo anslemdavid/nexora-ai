@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import hmac
+import logging
+import sqlite3
 import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .config import settings
 from .database import get_connection, initialise_database
@@ -51,6 +54,26 @@ def tenant_scope(x_tenant_id: str = Header(..., min_length=2, max_length=80)) ->
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "nexora-ai-api", "version": app.version}
+
+
+@app.get("/ready")
+def readiness():
+    checks = {
+        "authentication": "configured" if settings.api_key else "not_configured",
+        "database": "ready",
+    }
+    try:
+        with get_connection() as db:
+            db.execute("SELECT 1").fetchone()
+    except sqlite3.Error:
+        logging.exception("API readiness database check failed")
+        checks["database"] = "unavailable"
+
+    ready = all(value in {"configured", "ready"} for value in checks.values())
+    return JSONResponse(
+        status_code=status.HTTP_200_OK if ready else status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"status": "ready" if ready else "not_ready", "checks": checks},
+    )
 
 
 @app.get("/api/v1/assets", dependencies=[Depends(authenticate)])
