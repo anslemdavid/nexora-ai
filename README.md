@@ -7,13 +7,30 @@
 
 ## Run the prototype
 
-No build step or package installation is required.
+The original static prototype can be served without a build step:
 
 ```bash
 python -m http.server 8000
 ```
 
 Open `http://localhost:8000` and select `index.html` if needed. Opening the file directly also works in modern browsers, although serving it locally is preferable.
+
+## Run the Python/SQLite application
+
+For persistent assets and incidents, tenant-scoped demo authentication, and the backend APIs:
+
+```bash
+cd nexora-ai
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open `http://127.0.0.1:5000` and sign in with:
+
+- Email: `admin@nexora.local`
+- Password: `NexoraDemo!`
+
+The development database is created as `nexora.db`. Set `NEXORA_SECRET_KEY` to a private random value for non-local use. This is a development foundation, not a production authentication or deployment system.
 
 ## Current prototype capabilities
 
