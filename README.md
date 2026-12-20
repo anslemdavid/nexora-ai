@@ -32,6 +32,33 @@ Open `http://127.0.0.1:5000` and sign in with:
 
 The development database is created as `nexora.db`. Set `NEXORA_SECRET_KEY` to a private random value for non-local use. This is a development foundation, not a production authentication or deployment system.
 
+## Run the attached FastAPI/SQLite API foundation
+
+The attached backend is also included at [`backend/`](backend/) as a separate early-stage API foundation. It provides versioned `/api/v1` asset and incident endpoints, Pydantic request validation, tenant headers and API-key authentication.
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+set NEXORA_API_KEY=replace-with-a-long-random-secret
+set NEXORA_DATABASE_PATH=./nexora.db
+python -m uvicorn app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs`.
+
+The API expects:
+
+- `Authorization: Bearer <NEXORA_API_KEY>`
+- `X-Tenant-ID: <tenant identifier>`
+
+Run its tests from the backend directory:
+
+```bash
+python -m pytest -q
+```
+
+The FastAPI backend is an API scaffold, not yet connected to the browser prototype and not a production identity or tenant-management system. The Flask application at the project root is separate and remains the runnable prototype/server foundation.
+
 ## Current prototype capabilities
 
 - Responsive workspace with Overview, Assets, Incidents, Infrastructure, Security, Reports, AI Assistant, Automation and Settings sections.
