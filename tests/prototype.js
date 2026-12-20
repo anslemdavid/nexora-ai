@@ -11,9 +11,10 @@ assert.equal(ids.length, new Set(ids).size, 'HTML IDs must be unique');
 for (const id of ['page-overview','page-assets','page-incidents','page-assistant','backupData','importDataBtn','importDataFile','incidentExport','resetData']) {
   assert.ok(ids.includes(id), `required UI control #${id} exists`);
 }
-for (const text of ['localStorage','validBackup','exportIncidents','exportBackup','sample data','not connected']) {
+for (const text of ['localStorage','validBackup','exportIncidents','exportBackup','sample data','not connected','Not ready for production','NOT PRODUCTION READY']) {
   assert.ok(html.toLowerCase().includes(text.toLowerCase()), `expected capability/disclosure: ${text}`);
 }
+assert.ok(!html.includes('86%'), 'production readiness must not be presented as a fabricated score');
 assert.ok(html.includes('role="dialog"'), 'modal exposes dialog semantics');
 assert.ok(html.includes('aria-live="polite"'), 'toast announces updates');
 console.log('NEXORA prototype smoke checks passed.');

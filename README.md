@@ -1,5 +1,7 @@
 # NEXORA AI — IT Operations Workspace
 
+[![CI](https://github.com/anslemdavid/nexora-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/anslemdavid/nexora-ai/actions/workflows/ci.yml)
+
 **Product stage:** interactive front-end prototype / product discovery artifact  
 **Working positioning:** an AI-assisted IT operations workspace for small and medium-sized businesses.
 
@@ -30,7 +32,7 @@ Open `http://127.0.0.1:5000` and sign in with:
 - Email: `admin@nexora.local`
 - Password: `NexoraDemo!`
 
-The development database is created as `nexora.db`. Set `NEXORA_SECRET_KEY` to a private random value for non-local use. This is a development foundation, not a production authentication or deployment system.
+The development database is created as `nexora.db`. The Flask demo generates a random session-signing key when `NEXORA_SECRET_KEY` is unset, so sessions expire on restart. The server binds to localhost with debug mode disabled. This remains a development foundation, not a production authentication or deployment system.
 
 ## Run the attached FastAPI/SQLite API foundation
 
@@ -45,6 +47,8 @@ python -m uvicorn app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs`.
+
+`GET /health` is a liveness check. `GET /ready` checks whether the API key is configured and the database can be reached; it returns HTTP 503 when either check fails. Passing readiness only means the API can serve requests—it does **not** mean the product is secure or production-ready.
 
 The API expects:
 
@@ -139,4 +143,4 @@ nexora-ai/
 
 ## Status
 
-**Prototype v0.3 — discovery-ready.** UI interactions and local demo workflows are available. Production backend, real AI, live telemetry, integrations, authentication and multi-tenant security are not implemented.
+**Prototype v0.3 — demo-ready only; not production-ready.** The CI badge reports whether the automated checks pass. Passing CI confirms only the tested demo behaviors; it is not a security review or production-readiness approval. Production identity, trusted tenant membership, real AI, live telemetry, integrations, backups and security validation remain unimplemented.

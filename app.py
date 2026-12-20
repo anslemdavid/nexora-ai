@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE = Path(os.environ.get("NEXORA_DATABASE", BASE_DIR / "nexora.db"))
 app = Flask(__name__, static_folder=str(BASE_DIR))
-app.secret_key = os.environ.get("NEXORA_SECRET_KEY", "development-only-change-this-secret")
+app.secret_key = os.environ.get("NEXORA_SECRET_KEY") or secrets.token_hex(32)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
 
 
@@ -306,4 +306,4 @@ def health():
 init_db()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=False)
